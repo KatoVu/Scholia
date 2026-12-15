@@ -216,7 +216,7 @@ int main(int argc, char** argv)
     const QByteArray goodSums =
         QCryptographicHash::hash(asset, QCryptographicHash::Sha256).toHex() + "  "
         + assetName.toUtf8() + "\n";
-    qputenv("PDFORG_UPDATE_URL", server.url("/latest"));
+    qputenv("SCHOLIA_UPDATE_URL", server.url("/latest"));
     const QByteArray before = readFile(target.endsWith(".app")
                                            ? target + "/Contents/MacOS/Scholia"
                                            : (QFileInfo(target).isDir()

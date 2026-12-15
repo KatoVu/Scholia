@@ -80,7 +80,7 @@ jobs:
           # The app compares this with GitHub's latest release to offer updates.
           VERSION="${{ steps.version.outputs.version }}"
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "${EXTRA[@]}" \
-            -DPDFORG_VERSION="${VERSION#v}" -DBUILD_UPDATER_TEST=ON
+            -DSCHOLIA_VERSION="${VERSION#v}" -DBUILD_UPDATER_TEST=ON
 
       - name: Build
         run: cmake --build build --config Release --parallel
@@ -107,8 +107,6 @@ jobs:
             --release --no-translations --compiler-runtime `
             "$stage/Scholia.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # shortcut: copies from before the rename relaunch PDFOrganizer.exe after updating; drop this a release or two later.
-          Copy-Item "$stage/Scholia.exe" "$stage/PDFOrganizer.exe"
           Compress-Archive -Path "$stage/*" `
             -DestinationPath "Scholia-${{ steps.version.outputs.version }}-windows-x64.zip"
 

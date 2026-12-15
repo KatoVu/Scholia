@@ -569,7 +569,7 @@ int main(int argc, char** argv)
                 done();
             },
             [&, done](const ApiError& e) {
-                // Without PDFORG_B2_* set this is the correct answer.
+                // Without SCHOLIA_B2_* set this is the correct answer.
                 check(e.code == QLatin1String(ApiError::StorageUnconfigured),
                       "clear 'storage not configured' error, not a crash");
                 done();
@@ -614,7 +614,7 @@ int main(int argc, char** argv)
                           [&, done](const ApiGroup& group) {
                               check(group.isShareable(), "group is shareable");
                               check(group.shareCode.startsWith(
-                                        QLatin1String("PDFORG-")),
+                                        QLatin1String("SCHOLIA-")),
                                     "code carries the expected prefix");
                               sharedId  = group.id;
                               shareCode = group.shareCode;
@@ -663,7 +663,7 @@ int main(int argc, char** argv)
 
     await("a well-formed but unknown code is refused", [&](auto done) {
         carol.joinGroup(
-            QStringLiteral("PDFORG-2345-6789-ABCD"),
+            QStringLiteral("SCHOLIA-2345-6789-ABCD"),
             [&, done](const ApiGroup&) {
                 check(false, "an unknown code should not join anything");
                 done();
