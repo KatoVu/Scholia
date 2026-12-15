@@ -18,12 +18,12 @@ It runs on the same VPS as the Portfolio stack and shares its Traefik:
   (`python init_db.py` with the release's own image), the API and the site. It publishes no
   ports; `api` and `site` join the external `traefik` network and route themselves with
   labels. Postgres sits on a private network only this stack can reach. With
-  `PDFORG_DATABASE_URL` set (e.g. Supabase), Postgres is not run at all; see
+  `SCHOLIA_DATABASE_URL` set (e.g. Supabase), Postgres is not run at all; see
   [External database](#external-database-supabase).
 - **`ansible/`**: one-time (re-runnable) setup on top of the Portfolio playbook, which must
   have run first because it owns Docker and Traefik. This adds the `deploy` user's key for this
-  project, `/opt/pdforganizer`, and a nightly dump at 03:47.
-- **`deploy.sh` / `backup.sh`**: copied to `/opt/pdforganizer` on every deploy and run there.
+  project, `/opt/scholia`, and a nightly dump at 03:47.
+- **`deploy.sh` / `backup.sh`**: copied to `/opt/scholia` on every deploy and run there.
 - **`.github/workflows/ci.yml`**: backend tests on Postgres, a client build plus the ApiClient
   smoke test against a live backend, and site validation. Runs on PRs, and before every
   deploy and release.
@@ -31,11 +31,11 @@ It runs on the same VPS as the Portfolio stack and shares its Traefik:
 
 ## First-time setup
 
-1. **DNS**: point `pdforganizer.<your-domain>` and `api.pdforganizer.<your-domain>` at the VPS.
+1. **DNS**: point `scholia.<your-domain>` and `api.scholia.<your-domain>` at the VPS.
    Traefik issues their certificates on first request (HTTP challenge), provided the
    Portfolio inventory has `tls_mode=letsencrypt`.
 2. **Deploy key** (its own, so it can be revoked without touching the portfolio's):
-   `ssh-keygen -t ed25519 -f ~/.ssh/pdforganizer-deploy -C pdforganizer-deploy`
+   `ssh-keygen -t ed25519 -f ~/.ssh/scholia-deploy -C scholia-deploy`
 3. **Provision**:
    ```sh
    cd deploy/ansible
@@ -47,7 +47,7 @@ It runs on the same VPS as the Portfolio stack and shares its Traefik:
 
    | kind   | name              | value                                                     |
    |--------|-------------------|-----------------------------------------------------------|
-   | secret | `VPS_SSH_KEY`     | contents of `~/.ssh/pdforganizer-deploy`                  |
+   | secret | `VPS_SSH_KEY`     | contents of `~/.ssh/scholia-deploy`                  |
    | secret | `VPS_KNOWN_HOSTS` | `ssh-keyscan -p 22 <host>`; compare to the server's own fingerprint |
    | secret | `PROD_ENV_FILE`   | `deploy/.env.example`, filled in                          |
    | var    | `VPS_HOST`        | host or IP                                                |
@@ -64,16 +64,16 @@ client switches:
 
 ```sh
 pg_dump --format=custom "$OLD_DATABASE_URL" > render.dump
-scp render.dump deploy@vps:/opt/pdforganizer/backups/
-ssh deploy@vps 'cd /opt/pdforganizer && docker compose -f docker-compose.prod.yml exec -T db \
-  pg_restore -U pdforg -d pdforg --clean --if-exists --no-owner < backups/render.dump'
+scp render.dump deploy@vps:/opt/scholia/backups/
+ssh deploy@vps 'cd /opt/scholia && docker compose -f docker-compose.prod.yml exec -T db \
+  pg_restore -U scholia -d scholia --clean --if-exists --no-owner < backups/render.dump'
 ```
 
-The PDFs themselves are in B2, and stay there if `PDFORG_B2_*` point at the same bucket.
+The PDFs themselves are in B2, and stay there if `SCHOLIA_B2_*` point at the same bucket.
 
 ### External database (Supabase)
 
-Set `PDFORG_DATABASE_URL` in `PROD_ENV_FILE` and redeploy. `deploy.sh` then leaves the `local-db`
+Set `SCHOLIA_DATABASE_URL` in `PROD_ENV_FILE` and redeploy. `deploy.sh` then leaves the `local-db`
 compose profile off, so the `db` container never starts (and an existing one is stopped, with
 its volume kept), and `migrate`/`api` connect to that URL. `POSTGRES_PASSWORD` is not needed.
 
@@ -85,7 +85,7 @@ its volume kept), and `migrate`/`api` connect to that URL. `POSTGRES_PASSWORD` i
   --if-exists --no-owner backups/<file>.dump`.
 - To move data over from the local container, dump it (`./backup.sh pre-supabase`) *before*
   switching, restore that into Supabase as above, then deploy with the URL set.
-- Going back is emptying `PDFORG_DATABASE_URL` (and setting `POSTGRES_PASSWORD`).
+- Going back is emptying `SCHOLIA_DATABASE_URL` (and setting `POSTGRES_PASSWORD`).
 
 ## Day to day
 
@@ -98,19 +98,19 @@ its volume kept), and `migrate`/`api` connect to that URL. `POSTGRES_PASSWORD` i
   only adds tables and columns, but when it rebuilds tables for a new shape, restore the
   pre-deploy dump.
 - **Change a secret/setting**: edit `PROD_ENV_FILE`, re-run the latest Deploy.
-- **Logs**: `ssh deploy@vps 'cd /opt/pdforganizer && docker compose -f docker-compose.prod.yml logs -f api'`
+- **Logs**: `ssh deploy@vps 'cd /opt/scholia && docker compose -f docker-compose.prod.yml logs -f api'`
 - **Restore a dump** (local database; for an external one see above):
   ```sh
-  cd /opt/pdforganizer
+  cd /opt/scholia
   docker compose -f docker-compose.prod.yml exec -T db \
-    pg_restore -U pdforg -d pdforg --clean --if-exists < backups/<file>.dump
+    pg_restore -U scholia -d scholia --clean --if-exists < backups/<file>.dump
   ```
 
 ## Not automatic, on purpose
 
 - **Postgres major versions** (`postgres:17`): a major bump needs a dump and restore.
-- **Backups are local to the VPS.** Copy `/opt/pdforganizer/backups` off the box. A dead disk
+- **Backups are local to the VPS.** Copy `/opt/scholia/backups` off the box. A dead disk
   takes the dumps with it.
-- **`PDFORG_JWT_SECRET`**: changing it signs every user out; that is the only effect.
-- **Upload size**: uploads up to `PDFORG_MAX_UPLOAD_BYTES` pass through Traefik, whose
+- **`SCHOLIA_JWT_SECRET`**: changing it signs every user out; that is the only effect.
+- **Upload size**: uploads up to `SCHOLIA_MAX_UPLOAD_BYTES` pass through Traefik, whose
   timeouts (300s) are set in the Portfolio playbook's `traefik.yml`.

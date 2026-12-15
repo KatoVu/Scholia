@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rolls the stack at /opt/pdforganizer forward to the IMAGE_TAG in .env. Run by the deploy
+# Rolls the stack at /opt/scholia forward to the IMAGE_TAG in .env. Run by the deploy
 # workflow over SSH, after it has uploaded docker-compose.prod.yml and a fresh .env.
 #
 #   Usage: deploy.sh <ghcr-user>     (a registry token is read from stdin; empty = no login)
@@ -8,7 +8,7 @@
 # workflow run goes red while the site keeps serving the last good release. The schema step
 # is not reversed by that, which is why a database dump is taken before every rollout.
 #
-# With PDFORG_DATABASE_URL set in .env the database is external (e.g. Supabase) and the `db`
+# With SCHOLIA_DATABASE_URL set in .env the database is external (e.g. Supabase) and the `db`
 # container is not run; otherwise the `local-db` profile is switched on for every compose
 # command in this directory, cron's backups and manual ones included.
 
@@ -27,13 +27,13 @@ env_value() {
 new_tag="$(env_value IMAGE_TAG)"
 previous_tag="$(cat .current-tag 2>/dev/null || true)"
 site_domain="$(env_value SITE_DOMAIN)"
-database_url="$(env_value PDFORG_DATABASE_URL)"
+database_url="$(env_value SCHOLIA_DATABASE_URL)"
 
 # Compose reads COMPOSE_PROFILES from .env, so this decides for every later command too.
 sed -i '/^COMPOSE_PROFILES=/d' .env
 if [[ -z "$database_url" ]]; then
     if [[ -z "$(env_value POSTGRES_PASSWORD)" ]]; then
-        echo "!! Set POSTGRES_PASSWORD, or PDFORG_DATABASE_URL for an external database"
+        echo "!! Set POSTGRES_PASSWORD, or SCHOLIA_DATABASE_URL for an external database"
         exit 1
     fi
     echo "COMPOSE_PROFILES=local-db" >> .env
@@ -105,11 +105,8 @@ echo "$new_tag" > .current-tag
 
 # Only this stack's images (labelled at build time) and only ones no container uses, so
 # the other sites' images are never touched.
-# shortcut: also prunes images built before the rename to Scholia; drop pdforganizer once they are gone.
-for vendor in scholia pdforganizer; do
-    docker image prune --all --force \
-        --filter "label=org.opencontainers.image.vendor=${vendor}" \
-        --filter "until=240h" >/dev/null
-done
+docker image prune --all --force \
+    --filter "label=org.opencontainers.image.vendor=scholia" \
+    --filter "until=240h" >/dev/null
 
 echo "==> ${new_tag} is live"
