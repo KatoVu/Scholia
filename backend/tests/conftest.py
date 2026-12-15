@@ -1,14 +1,14 @@
 """Test fixtures.
 
 These tests need a real Postgres because the idempotent-write behaviour relies
-on ``ON CONFLICT DO NOTHING``. Point PDFORG_TEST_DATABASE_URL at a throwaway
+on ``ON CONFLICT DO NOTHING``. Point SCHOLIA_TEST_DATABASE_URL at a throwaway
 database; every test run drops and recreates the schema.
 
-    docker run -d --name pdforg-test-pg \
-        -e POSTGRES_USER=pdforg -e POSTGRES_PASSWORD=pdforg \
-        -e POSTGRES_DB=pdforg -p 55432:5432 postgres:16-alpine
+    docker run -d --name scholia-test-pg \
+        -e POSTGRES_USER=scholia -e POSTGRES_PASSWORD=scholia \
+        -e POSTGRES_DB=scholia -p 55432:5432 postgres:16-alpine
 
-    PDFORG_TEST_DATABASE_URL=postgresql+psycopg://pdforg:pdforg@localhost:55432/pdforg \
+    SCHOLIA_TEST_DATABASE_URL=postgresql+psycopg://scholia:scholia@localhost:55432/scholia \
         pytest
 """
 
@@ -18,21 +18,21 @@ import os
 
 import pytest
 
-DEFAULT_URL = "postgresql+psycopg://pdforg:pdforg@localhost:55432/pdforg"
+DEFAULT_URL = "postgresql+psycopg://scholia:scholia@localhost:55432/scholia"
 
 os.environ.setdefault(
-    "PDFORG_DATABASE_URL", os.environ.get("PDFORG_TEST_DATABASE_URL", DEFAULT_URL)
+    "SCHOLIA_DATABASE_URL", os.environ.get("SCHOLIA_TEST_DATABASE_URL", DEFAULT_URL)
 )
-os.environ.setdefault("PDFORG_JWT_SECRET", "test-secret-not-for-production")
+os.environ.setdefault("SCHOLIA_JWT_SECRET", "test-secret-not-for-production")
 
 # Blanked unconditionally, not with setdefault: a developer's .env holds real
 # Backblaze credentials, and a test run must never reach the live bucket. Tests
 # that need a working upload or download monkeypatch the storage object instead.
 for _b2_var in (
-    "PDFORG_B2_KEY_ID",
-    "PDFORG_B2_APPLICATION_KEY",
-    "PDFORG_B2_BUCKET_ID",
-    "PDFORG_B2_BUCKET_NAME",
+    "SCHOLIA_B2_KEY_ID",
+    "SCHOLIA_B2_APPLICATION_KEY",
+    "SCHOLIA_B2_BUCKET_ID",
+    "SCHOLIA_B2_BUCKET_NAME",
 ):
     os.environ[_b2_var] = ""
 

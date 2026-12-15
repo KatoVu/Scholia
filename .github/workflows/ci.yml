@@ -19,7 +19,7 @@ permissions:
 env:
   QT_VERSION: 6.8.1
   # Same database for both jobs that need one, reached on the runner's localhost.
-  PDFORG_TEST_DATABASE_URL: postgresql+psycopg://pdforg:pdforg@localhost:55432/pdforg
+  SCHOLIA_TEST_DATABASE_URL: postgresql+psycopg://scholia:scholia@localhost:55432/scholia
 
 jobs:
   backend:
@@ -32,13 +32,13 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: pdforg
-          POSTGRES_USER: pdforg
-          POSTGRES_PASSWORD: pdforg
+          POSTGRES_DB: scholia
+          POSTGRES_USER: scholia
+          POSTGRES_PASSWORD: scholia
         ports:
           - 55432:5432
         options: >-
-          --health-cmd "pg_isready -U pdforg -d pdforg"
+          --health-cmd "pg_isready -U scholia -d scholia"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -85,13 +85,13 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: pdforg
-          POSTGRES_USER: pdforg
-          POSTGRES_PASSWORD: pdforg
+          POSTGRES_DB: scholia
+          POSTGRES_USER: scholia
+          POSTGRES_PASSWORD: scholia
         ports:
           - 55432:5432
         options: >-
-          --health-cmd "pg_isready -U pdforg -d pdforg"
+          --health-cmd "pg_isready -U scholia -d scholia"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -135,8 +135,8 @@ jobs:
       # - name: Start the backend
       #   working-directory: backend
       #   env:
-      #     PDFORG_DATABASE_URL: ${{ env.PDFORG_TEST_DATABASE_URL }}
-      #     PDFORG_JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      #     SCHOLIA_DATABASE_URL: ${{ env.SCHOLIA_TEST_DATABASE_URL }}
+      #     SCHOLIA_JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
       #   run: |
       #     uv sync --locked
       #     uv run python init_db.py

@@ -384,8 +384,8 @@ def test_a_new_group_gets_a_share_code_and_a_personal_one_does_not(alice):
 
     group_id = shared_group(alice)
     code = alice.get(f"/groups/{group_id}").json()["share_code"]
-    assert code.startswith("PDFORG-")
-    assert len(code) == len("PDFORG-XXXX-XXXX-XXXX")
+    assert code.startswith("SCHOLIA-")
+    assert len(code) == len("SCHOLIA-XXXX-XXXX-XXXX")
 
 
 def test_two_groups_never_share_a_code(alice):
@@ -417,11 +417,11 @@ def test_redeeming_a_code_grants_membership_and_access(alice, bob):
 def test_a_code_is_accepted_however_it_was_retyped(alice, bob):
     group_id = shared_group(alice)
     code = alice.get(f"/groups/{group_id}").json()["share_code"]
-    body = code.removeprefix("PDFORG-").replace("-", "")
+    body = code.removeprefix("SCHOLIA-").replace("-", "")
 
     # Lower-cased, unprefixed, spaced instead of hyphenated — all the shapes a
     # code arrives in after a trip through a chat window.
-    for variant in (code.lower(), body, f"{body[:4]} {body[4:8]} {body[8:]}"):
+    for variant in (code.lower(), body, f"{body[:4]} {body[4:8]} {body[8:]}", f"PDFORG-{body}"):
         response = bob.post("/groups/join", json={"share_code": variant})
         assert response.status_code == 200, f"{variant}: {response.text}"
         assert response.json()["id"] == group_id
@@ -444,10 +444,10 @@ def test_joining_a_group_you_are_already_in_changes_nothing(alice, bob):
 def test_a_malformed_code_is_told_apart_from_an_unknown_one(bob):
     malformed = bob.post("/groups/join", json={"share_code": "not-a-code"})
     assert malformed.status_code == 400
-    assert "PDFORG-" in malformed.json()["message"]
+    assert "SCHOLIA-" in malformed.json()["message"]
 
     # Well-formed but nobody's: only the alphabet and length are checked locally.
-    unknown = bob.post("/groups/join", json={"share_code": "PDFORG-2345-6789-ABCD"})
+    unknown = bob.post("/groups/join", json={"share_code": "SCHOLIA-2345-6789-ABCD"})
     assert unknown.status_code == 404
     assert unknown.json()["code"] == "share_code_not_found"
 
@@ -903,7 +903,7 @@ def test_upload_reports_missing_storage_configuration_clearly(alice):
         f"/groups/{group_id}/files/{file['id']}/upload",
         files={"content": ("a.pdf", b"pdf-a", "application/pdf")},
     )
-    # No PDFORG_B2_* set in the test environment, so this is the honest answer.
+    # No SCHOLIA_B2_* set in the test environment, so this is the honest answer.
     assert response.status_code == 503
     assert response.json()["code"] == "storage_unconfigured"
 
@@ -1004,7 +1004,7 @@ def test_download_reports_missing_storage_configuration_clearly(alice, monkeypat
         files={"content": ("a.pdf", b"pdf-a", "application/pdf")},
     )
 
-    # Real storage, no PDFORG_B2_* in the environment.
+    # Real storage, no SCHOLIA_B2_* in the environment.
     response = alice.get(f"/groups/{group_id}/files/{file['id']}/content")
     assert response.status_code == 503
     assert response.json()["code"] == "storage_unconfigured"

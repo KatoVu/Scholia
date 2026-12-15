@@ -22,8 +22,8 @@ Interactive docs at <http://localhost:8000/docs>.
 A Postgres to point at:
 
 ```bash
-docker run -d --name pdforg-pg \
-  -e POSTGRES_USER=pdforg -e POSTGRES_PASSWORD=pdforg -e POSTGRES_DB=pdforg \
+docker run -d --name scholia-pg \
+  -e POSTGRES_USER=scholia -e POSTGRES_PASSWORD=scholia -e POSTGRES_DB=scholia \
   -p 5432:5432 postgres:16-alpine
 ```
 
@@ -31,8 +31,8 @@ docker run -d --name pdforg-pg \
 
 ```bash
 pip install -r requirements-dev.txt
-docker run -d --name pdforg-test-pg \
-  -e POSTGRES_USER=pdforg -e POSTGRES_PASSWORD=pdforg -e POSTGRES_DB=pdforg \
+docker run -d --name scholia-test-pg \
+  -e POSTGRES_USER=scholia -e POSTGRES_PASSWORD=scholia -e POSTGRES_DB=scholia \
   -p 55432:5432 postgres:16-alpine
 pytest
 ```
@@ -118,11 +118,11 @@ The Qt client puts `message` straight into a modal.
 
 ## Storage
 
-B2 credentials live only in `PDFORG_B2_*` environment variables. Clients POST
+B2 credentials live only in `SCHOLIA_B2_*` environment variables. Clients POST
 bytes to `/groups/{id}/files/{id}/upload` and the server does the B2
 conversation. The server verifies the uploaded bytes hash to the registered
 `content_hash` before storing them, and refuses uploads above
-`PDFORG_MAX_UPLOAD_BYTES` (default 200 MB) rather than buffering unbounded
+`SCHOLIA_MAX_UPLOAD_BYTES` (default 200 MB) rather than buffering unbounded
 request bodies. Only B2's single-shot upload path is implemented; large-file
 multipart would be the next step if you start storing bigger PDFs.
 

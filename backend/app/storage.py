@@ -68,7 +68,7 @@ class B2Storage:
         if response.status_code != 200:
             raise B2Error(
                 "Backblaze rejected the server's credentials. Check "
-                "PDFORG_B2_KEY_ID and PDFORG_B2_APPLICATION_KEY."
+                "SCHOLIA_B2_KEY_ID and SCHOLIA_B2_APPLICATION_KEY."
             )
 
         body = response.json()
@@ -110,7 +110,7 @@ class B2Storage:
         if response.status_code != 200:
             raise B2Error(
                 "Backblaze would not issue an upload URL. Check that "
-                "PDFORG_B2_BUCKET_ID is correct and the key can write to it."
+                "SCHOLIA_B2_BUCKET_ID is correct and the key can write to it."
             )
         body = response.json()
         return body["uploadUrl"], body["authorizationToken"]
@@ -123,7 +123,7 @@ class B2Storage:
                 503,
                 "storage_unconfigured",
                 "File storage is not configured on the server. Ask an "
-                "administrator to set the PDFORG_B2_* environment variables.",
+                "administrator to set the SCHOLIA_B2_* environment variables.",
             )
         if len(content) > settings.max_upload_bytes:
             raise bad_request(
@@ -184,7 +184,7 @@ class B2Storage:
                 503,
                 "storage_unconfigured",
                 "File storage is not configured on the server. Ask an "
-                "administrator to set the PDFORG_B2_* environment variables.",
+                "administrator to set the SCHOLIA_B2_* environment variables.",
             )
 
         # As with uploads, a 401 here means the account token aged out rather
@@ -239,7 +239,7 @@ class B2Storage:
                 503,
                 "storage_unconfigured",
                 "File storage is not configured on the server. Ask an "
-                "administrator to set the PDFORG_B2_* environment variables.",
+                "administrator to set the SCHOLIA_B2_* environment variables.",
             )
 
         for attempt in range(2):
