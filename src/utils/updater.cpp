@@ -68,7 +68,7 @@ Updater::Updater(QObject* parent)
 
 void Updater::check()
 {
-    const QUrl url(qEnvironmentVariable("PDFORG_UPDATE_URL", QString::fromLatin1(kLatestUrl)));
+    const QUrl url(qEnvironmentVariable("SCHOLIA_UPDATE_URL", QString::fromLatin1(kLatestUrl)));
     QNetworkReply* reply = m_nam.get(request(url));
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();

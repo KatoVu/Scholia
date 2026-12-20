@@ -61,7 +61,9 @@ ROLE_MEMBER = "member"
 # copied by hand cannot turn into a different valid code.
 SHARE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ"
 SHARE_BODY_LEN = 12
-SHARE_PREFIX = "PDFORG"
+SHARE_PREFIX = "SCHOLIA"
+# Codes handed out before the rename to Scholia; still accepted when pasted.
+LEGACY_SHARE_PREFIX = "PDFORG"
 
 
 def utcnow() -> datetime:
@@ -69,7 +71,7 @@ def utcnow() -> datetime:
 
 
 def new_share_code() -> str:
-    """A fresh join code, e.g. ``PDFORG-7K2M-9QX4-H3TB``.
+    """A fresh join code, e.g. ``SCHOLIA-7K2M-9QX4-H3TB``.
 
     12 symbols out of a 30-symbol alphabet is ~59 bits — enough that guessing a
     live code is not a realistic attack, which matters because holding the code
@@ -91,8 +93,8 @@ def normalize_share_code(raw: str) -> str | None:
     spacing or hyphenation — people retype these from chat messages.
     """
     body = re.sub(r"[^A-Za-z0-9]", "", raw).upper()
-    if body.startswith(SHARE_PREFIX):
-        body = body[len(SHARE_PREFIX) :]
+    for prefix in (SHARE_PREFIX, LEGACY_SHARE_PREFIX):
+        body = body.removeprefix(prefix)
     if len(body) != SHARE_BODY_LEN:
         return None
     if any(char not in SHARE_ALPHABET for char in body):

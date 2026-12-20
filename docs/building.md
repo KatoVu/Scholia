@@ -54,7 +54,7 @@ for the full setup. In short:
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # set PDFORG_JWT_SECRET and the PDFORG_B2_* keys
+cp .env.example .env          # set SCHOLIA_JWT_SECRET and the SCHOLIA_B2_* keys
 python init_db.py
 uvicorn app.main:app --port 8000
 ```
@@ -66,8 +66,8 @@ Optional settings in `.env`:
 
 | Variable | What it turns on |
 |---|---|
-| `PDFORG_OPENALEX_MAILTO` | A contact address sent to OpenAlex, which gets faster, more reliable answers. |
-| `PDFORG_SEMANTIC_SCHOLAR_API_KEY` | A higher rate limit for the Semantic Scholar fallback. |
+| `SCHOLIA_OPENALEX_MAILTO` | A contact address sent to OpenAlex, which gets faster, more reliable answers. |
+| `SCHOLIA_SEMANTIC_SCHOLAR_API_KEY` | A higher rate limit for the Semantic Scholar fallback. |
 
 AI help is set up in each client, not on the server: the reader's questions
 and the parts of the paper they need go from their computer to Gemini's

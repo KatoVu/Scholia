@@ -3527,7 +3527,7 @@ void MainWindow::onJoinSharedFolder() {
         if (error.code == QLatin1String(ApiError::ShareCodeNotFound)) {
           QMessageBox::warning(
               this, QStringLiteral("Unknown Share Code"),
-              QStringLiteral("%1\n\nCodes look like PDFORG-7K2M-9QX4-H3TB.")
+              QStringLiteral("%1\n\nCodes look like SCHOLIA-7K2M-9QX4-H3TB.")
                   .arg(error.message));
           return;
         }
@@ -5448,5 +5448,5 @@ QString MainWindow::dataDir() const {
 }
 
 QString MainWindow::dbPath() const {
-  return dataDir() + QStringLiteral("/pdforganizer.db");
+  return dataDir() + QStringLiteral("/scholia.db");
 }

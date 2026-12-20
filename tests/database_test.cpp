@@ -9,6 +9,7 @@
 #include "database/databasemanager.h"
 #include "models/pdfmodel.h"
 #include "utils/paperids.h"
+#include "utils/pathutils.h"
 #include "utils/searchfilterproxy.h"
 #include "api/aiclient.h"
 
@@ -428,6 +429,12 @@ int main(int argc, char** argv)
         check(AiClient::explainPrompt(QStringLiteral("QUOTE"), QStringLiteral("PAGE")).followUp.contains(QLatin1String("QUOTE")),
               "Explain sends the passage either way");
     }
+
+    // Qt paths use '/' on Windows too; the join dialog once compared them with '\\' and refused every folder.
+    check(isWithin(QStringLiteral("C:/Users/me/Papers"), QStringLiteral("C:/Users/me"))
+              && isWithin(QStringLiteral("C:/Papers"), QStringLiteral("C:/"))
+              && !isWithin(QStringLiteral("C:/Users/me2/Papers"), QStringLiteral("C:/Users/me")),
+          "a Windows folder is recognised inside its location, a drive root included");
 
     out << (g_failures ? "FAILED" : "passed") << Qt::endl;
     return g_failures ? 1 : 0;

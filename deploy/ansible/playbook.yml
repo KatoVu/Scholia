@@ -1,4 +1,4 @@
-# Prepares a shared Ubuntu/Debian VPS to run the pdforganizer stack. Idempotent — safe to
+# Prepares a shared Ubuntu/Debian VPS to run the scholia stack. Idempotent — safe to
 # re-run whenever this file changes. Day-to-day releases do NOT go through here; they are
 # the deploy workflow (.github/workflows/deploy.yml) SSHing in as `deploy`.
 #
@@ -7,19 +7,19 @@
 #   - runs ONE shared Traefik at /opt/traefik on ports 80/443 (Let's Encrypt included);
 #     sites join the `traefik` Docker network and route themselves with container labels.
 #     Anything else holding 80/443 (e.g. a host nginx) has to be moved behind it first
-#   - creates a `deploy` user that owns /opt/pdforganizer (docker group = root-equivalent;
+#   - creates a `deploy` user that owns /opt/scholia (docker group = root-equivalent;
 #     the key is dedicated to this purpose so it can be revoked on its own)
 #   - installs unattended-upgrades for OS security patches and a nightly DB dump cron
 #   - does NOT manage the firewall: only Traefik publishes ports, and Docker bypasses
 #     ufw rules for published ports anyway
 
-- name: Prepare VPS for the pdforganizer stack
-  hosts: pdforganizer
+- name: Prepare VPS for the scholia stack
+  hosts: scholia
   become: true
 
   vars:
     deploy_user: deploy
-    app_dir: /opt/pdforganizer
+    app_dir: /opt/scholia
     traefik_dir: /opt/traefik
     traefik_version: v3.6
     # Must match the external network docker-compose.prod.yml joins.
@@ -131,7 +131,7 @@
     # future, we should consider doing PITR (point in time backup)
     - name: Nightly database backup
       ansible.builtin.cron:
-        name: pdforganizer database backup
+        name: scholia database backup
         user: "{{ deploy_user }}"
         minute: "17"
         hour: "3"

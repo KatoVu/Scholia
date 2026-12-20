@@ -211,7 +211,7 @@ def join_group(payload: GroupJoin, user: CurrentUser, db: DbSession) -> GroupOut
     if code is None:
         raise bad_request(
             "That does not look like a share code. They look like "
-            "PDFORG-7K2M-9QX4-H3TB."
+            "SCHOLIA-7K2M-9QX4-H3TB."
         )
 
     group = db.execute(

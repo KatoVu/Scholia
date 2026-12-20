@@ -84,23 +84,23 @@ app.add_exception_handler(Exception, unhandled_exception_handler)
 
 if settings.jwt_secret == Settings.model_fields["jwt_secret"].default:
     log.warning(
-        "PDFORG_JWT_SECRET is still the default value. Every token this server "
+        "SCHOLIA_JWT_SECRET is still the default value. Every token this server "
         "issues can be forged. Set it before exposing this to anyone."
     )
 elif len(settings.jwt_secret) < 32:
     log.warning(
-        "PDFORG_JWT_SECRET is only %d characters. Use at least 32.",
+        "SCHOLIA_JWT_SECRET is only %d characters. Use at least 32.",
         len(settings.jwt_secret),
     )
 
 if not settings.b2_configured:
     log.warning(
         "Backblaze B2 is not configured; file uploads will be refused with a "
-        "clear error. Set the PDFORG_B2_* variables to enable them."
+        "clear error. Set the SCHOLIA_B2_* variables to enable them."
     )
 
 if not settings.gemini_api_key:
-    log.info("PDFORG_GEMINI_API_KEY is not set; AI help is off.")
+    log.info("SCHOLIA_GEMINI_API_KEY is not set; AI help is off.")
 
 app.include_router(auth.router)
 app.include_router(groups.router)

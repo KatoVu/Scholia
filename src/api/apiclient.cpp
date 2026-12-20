@@ -54,7 +54,7 @@ void ApiClient::connectWebSocket() {
     return;
 
   if (!m_webSocket) {
-    m_webSocket = new QWebSocket(QStringLiteral("PDFOrg"),
+    m_webSocket = new QWebSocket(QStringLiteral("Scholia"),
                                  QWebSocketProtocol::VersionLatest, this);
 
     connect(m_webSocket, &QWebSocket::connected, this, [this]() {

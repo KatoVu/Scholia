@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dumps the pdforganizer database to /opt/pdforganizer/backups. Run nightly by cron (installed
+# Dumps the scholia database to /opt/scholia/backups. Run nightly by cron (installed
 # by the Ansible playbook) and by deploy.sh before every rollout.
 #
 #   Usage: backup.sh [label]    e.g. backup.sh pre-deploy
@@ -13,11 +13,11 @@ cd "$(dirname "$0")"
 
 label="${1:-nightly}"
 keep_days="${BACKUP_KEEP_DAYS:-14}"
-target="backups/pdforg-$(date -u +%Y%m%dT%H%M%SZ)-${label}.dump"
+target="backups/scholia-$(date -u +%Y%m%dT%H%M%SZ)-${label}.dump"
 
 mkdir -p backups
 
-database_url="$(sed -n 's/^PDFORG_DATABASE_URL=//p' .env | tail -n1)"
+database_url="$(sed -n 's/^SCHOLIA_DATABASE_URL=//p' .env | tail -n1)"
 
 # Custom format: compressed, and pg_restore can pick single tables back out of it.
 if [[ -n "$database_url" ]]; then
@@ -32,10 +32,10 @@ if [[ -n "$database_url" ]]; then
         > "${target}.partial"
 else
     docker compose -f docker-compose.prod.yml exec -T db \
-        pg_dump -U pdforg -d pdforg --format=custom > "${target}.partial"
+        pg_dump -U scholia -d scholia --format=custom > "${target}.partial"
 fi
 mv "${target}.partial" "$target"
 
-find backups -name 'pdforg-*.dump' -mtime +"$keep_days" -delete
+find backups -name 'scholia-*.dump' -mtime +"$keep_days" -delete
 
 echo "==> Backup written: $target"

@@ -95,6 +95,17 @@ def backfill_share_codes() -> int:
     return filled
 
 
+def rename_share_codes() -> None:
+    """Rewrite join codes handed out as ``PDFORG-…`` before the rename to ``SCHOLIA-…``."""
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE groups SET share_code = 'SCHOLIA-' || substr(share_code, 8) "
+                "WHERE share_code LIKE 'PDFORG-%'"
+            )
+        )
+
+
 def add_group_deleted_at() -> None:
     """Add ``groups.deleted_at`` (soft delete) to a database that predates it."""
     with engine.begin() as connection:
@@ -144,6 +155,7 @@ def main() -> int:
     reset = reset_file_identity_schema()
     Base.metadata.create_all(bind=engine)
     filled = backfill_share_codes()
+    rename_share_codes()
     add_group_deleted_at()
     add_note_annotations()
 

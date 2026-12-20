@@ -1,5 +1,6 @@
 #include <QApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QFileOpenEvent>
 #include <QIcon>
@@ -43,6 +44,11 @@ void moveFromOldName(QApplication& app)
         QDir().mkpath(QFileInfo(now[i]).absolutePath());
         QDir().rename(before[i], now[i]);
     }
+    // The library database kept the old name inside the moved folder.
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/data/");
+    if (!QFileInfo::exists(data + QStringLiteral("scholia.db")))
+        for (const QString& suffix : {QString(), QStringLiteral("-wal"), QStringLiteral("-shm"), QStringLiteral("-journal")})
+            QFile::rename(data + QStringLiteral("pdforganizer.db") + suffix, data + QStringLiteral("scholia.db") + suffix);
 }
 
 struct Launch
@@ -123,7 +129,7 @@ int main(int argc, char* argv[])
     app.setApplicationName   (QStringLiteral("Scholia"));
     app.setOrganizationName  (QStringLiteral("Scholia"));
     app.setOrganizationDomain(QStringLiteral("scholia.app"));
-    app.setApplicationVersion(QStringLiteral(PDFORG_VERSION));
+    app.setApplicationVersion(QStringLiteral(SCHOLIA_VERSION));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/app.png")));
 
     // QSettings will automatically use the correct platform storage
@@ -134,7 +140,7 @@ int main(int argc, char* argv[])
     const Launch launch = parse(app.arguments().mid(1));
 
     // One copy per user: a second launch (say, double-clicking another PDF) hands its files to the first.
-    const QString key = QStringLiteral("pdforganizer-%1").arg(qHash(QDir::homePath()), 0, 16);
+    const QString key = QStringLiteral("scholia-%1").arg(qHash(QDir::homePath()), 0, 16);
     {
         QLocalSocket running;
         running.connectToServer(key);

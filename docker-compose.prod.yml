@@ -1,15 +1,15 @@
 # Production stack: Postgres, a one-shot schema step, the API, and the showcase site. The
 # dev database is backend/docker-compose.yml; this one runs the images CI pushes to GHCR.
 #
-# It lives on the VPS at /opt/pdforganizer next to a .env the deploy workflow writes — see
-# deploy/.env.example for every variable. With PDFORG_DATABASE_URL set (e.g. Supabase) the
+# It lives on the VPS at /opt/scholia next to a .env the deploy workflow writes — see
+# deploy/.env.example for every variable. With SCHOLIA_DATABASE_URL set (e.g. Supabase) the
 # `db` container is not started and everything uses that URL instead.
 # themselves with labels, so this stack shares 80/443 with the other sites on the machine.
 #
 #   docker compose -f docker-compose.prod.yml ps
 #   docker compose -f docker-compose.prod.yml logs -f api
 
-name: pdforganizer
+name: scholia
 
 x-logging: &logging
   # Capped per container, so a noisy service cannot fill the disk the other sites share.
@@ -19,28 +19,28 @@ x-logging: &logging
     max-file: "5"
 
 x-api-environment: &api-environment
-  # An external database (e.g. Supabase) when PDFORG_DATABASE_URL is set, else the `db`
+  # An external database (e.g. Supabase) when SCHOLIA_DATABASE_URL is set, else the `db`
   # container below.
-  PDFORG_DATABASE_URL: ${PDFORG_DATABASE_URL:-postgresql+psycopg://pdforg:${POSTGRES_PASSWORD:-}@db:5432/pdforg}
-  PDFORG_JWT_SECRET: ${PDFORG_JWT_SECRET:?}
-  PDFORG_ACCESS_TOKEN_TTL_MINUTES: ${PDFORG_ACCESS_TOKEN_TTL_MINUTES:-30}
-  PDFORG_REFRESH_TOKEN_TTL_DAYS: ${PDFORG_REFRESH_TOKEN_TTL_DAYS:-30}
-  PDFORG_B2_KEY_ID: ${PDFORG_B2_KEY_ID:?}
-  PDFORG_B2_APPLICATION_KEY: ${PDFORG_B2_APPLICATION_KEY:?}
-  PDFORG_B2_BUCKET_ID: ${PDFORG_B2_BUCKET_ID:?}
-  PDFORG_B2_BUCKET_NAME: ${PDFORG_B2_BUCKET_NAME:?}
-  PDFORG_MAX_UPLOAD_BYTES: ${PDFORG_MAX_UPLOAD_BYTES:-209715200}
-  PDFORG_ALLOW_REGISTRATION: ${PDFORG_ALLOW_REGISTRATION:-true}
-  PDFORG_GEMINI_API_KEY: ${PDFORG_GEMINI_API_KEY:-}
-  PDFORG_GEMINI_MODEL: ${PDFORG_GEMINI_MODEL:-gemini-3.8-flash}
-  PDFORG_AI_REQUESTS_PER_HOUR: ${PDFORG_AI_REQUESTS_PER_HOUR:-60}
-  PDFORG_OPENALEX_MAILTO: ${PDFORG_OPENALEX_MAILTO:-}
-  PDFORG_SEMANTIC_SCHOLAR_API_KEY: ${PDFORG_SEMANTIC_SCHOLAR_API_KEY:-}
+  SCHOLIA_DATABASE_URL: ${SCHOLIA_DATABASE_URL:-postgresql+psycopg://scholia:${POSTGRES_PASSWORD:-}@db:5432/scholia}
+  SCHOLIA_JWT_SECRET: ${SCHOLIA_JWT_SECRET:?}
+  SCHOLIA_ACCESS_TOKEN_TTL_MINUTES: ${SCHOLIA_ACCESS_TOKEN_TTL_MINUTES:-30}
+  SCHOLIA_REFRESH_TOKEN_TTL_DAYS: ${SCHOLIA_REFRESH_TOKEN_TTL_DAYS:-30}
+  SCHOLIA_B2_KEY_ID: ${SCHOLIA_B2_KEY_ID:?}
+  SCHOLIA_B2_APPLICATION_KEY: ${SCHOLIA_B2_APPLICATION_KEY:?}
+  SCHOLIA_B2_BUCKET_ID: ${SCHOLIA_B2_BUCKET_ID:?}
+  SCHOLIA_B2_BUCKET_NAME: ${SCHOLIA_B2_BUCKET_NAME:?}
+  SCHOLIA_MAX_UPLOAD_BYTES: ${SCHOLIA_MAX_UPLOAD_BYTES:-209715200}
+  SCHOLIA_ALLOW_REGISTRATION: ${SCHOLIA_ALLOW_REGISTRATION:-true}
+  SCHOLIA_GEMINI_API_KEY: ${SCHOLIA_GEMINI_API_KEY:-}
+  SCHOLIA_GEMINI_MODEL: ${SCHOLIA_GEMINI_MODEL:-gemini-3.8-flash}
+  SCHOLIA_AI_REQUESTS_PER_HOUR: ${SCHOLIA_AI_REQUESTS_PER_HOUR:-60}
+  SCHOLIA_OPENALEX_MAILTO: ${SCHOLIA_OPENALEX_MAILTO:-}
+  SCHOLIA_SEMANTIC_SCHOLAR_API_KEY: ${SCHOLIA_SEMANTIC_SCHOLAR_API_KEY:-}
   # The desktop client needs no CORS; nothing in a browser calls the API.
-  PDFORG_CORS_ORIGINS: "[]"
+  SCHOLIA_CORS_ORIGINS: "[]"
 
 services:
-  # Only runs under the `local-db` profile, which deploy.sh turns on when PDFORG_DATABASE_URL
+  # Only runs under the `local-db` profile, which deploy.sh turns on when SCHOLIA_DATABASE_URL
   # is empty. No `:?` on the password here: Compose interpolates disabled services too, so
   # deploy.sh is what insists on it.
   db:
@@ -48,13 +48,13 @@ services:
     profiles: [local-db]
     restart: unless-stopped
     environment:
-      POSTGRES_DB: pdforg
-      POSTGRES_USER: pdforg
+      POSTGRES_DB: scholia
+      POSTGRES_USER: scholia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pdforg -d pdforg"]
+      test: ["CMD-SHELL", "pg_isready -U scholia -d scholia"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -88,9 +88,9 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik
-      traefik.http.routers.pdforg-api.rule: Host(`api.${SITE_DOMAIN:?}`)
-      traefik.http.routers.pdforg-api.entrypoints: websecure
-      traefik.http.services.pdforg-api.loadbalancer.server.port: "8000"
+      traefik.http.routers.scholia-api.rule: Host(`api.${SITE_DOMAIN:?}`)
+      traefik.http.routers.scholia-api.entrypoints: websecure
+      traefik.http.services.scholia-api.loadbalancer.server.port: "8000"
     logging: *logging
 
   site:
@@ -100,9 +100,9 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik
-      traefik.http.routers.pdforg-site.rule: Host(`${SITE_DOMAIN:?}`)
-      traefik.http.routers.pdforg-site.entrypoints: websecure
-      traefik.http.services.pdforg-site.loadbalancer.server.port: "80"
+      traefik.http.routers.scholia-site.rule: Host(`${SITE_DOMAIN:?}`)
+      traefik.http.routers.scholia-site.entrypoints: websecure
+      traefik.http.services.scholia-site.loadbalancer.server.port: "80"
     logging: *logging
 
 volumes:

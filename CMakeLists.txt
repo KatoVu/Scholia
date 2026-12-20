@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 project(Scholia VERSION 1.5.0 LANGUAGES CXX)
 
 # The release workflow passes the tag's version; the updater compares it with GitHub's latest.
-set(PDFORG_VERSION "${PROJECT_VERSION}" CACHE STRING "Version string compiled into the app")
+set(SCHOLIA_VERSION "${PROJECT_VERSION}" CACHE STRING "Version string compiled into the app")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -184,7 +184,7 @@ endif()
 add_executable(Scholia ${SOURCES} ${HEADERS})
 
 target_include_directories(Scholia PRIVATE src)
-target_compile_definitions(Scholia PRIVATE PDFORG_VERSION="${PDFORG_VERSION}")
+target_compile_definitions(Scholia PRIVATE SCHOLIA_VERSION="${SCHOLIA_VERSION}")
 
 target_link_libraries(Scholia PRIVATE
     Qt6::Core
@@ -208,8 +208,8 @@ elseif(APPLE)
         MACOSX_BUNDLE_ICON_FILE app.icns
         MACOSX_BUNDLE_GUI_IDENTIFIER app.scholia.Scholia
         MACOSX_BUNDLE_BUNDLE_NAME Scholia
-        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PDFORG_VERSION}
-        MACOSX_BUNDLE_BUNDLE_VERSION ${PDFORG_VERSION}
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${SCHOLIA_VERSION}
+        MACOSX_BUNDLE_BUNDLE_VERSION ${SCHOLIA_VERSION}
     )
 endif()
 

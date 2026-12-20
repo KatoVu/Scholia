@@ -1,7 +1,7 @@
 # Scholia features
 
 - Each directory containing PDFs becomes a group. Invite people with a join code
-  such as `PDFORG-S5G2-QFR2-45PR`.
+  such as `SCHOLIA-S5G2-QFR2-45PR`.
 - Tags are shared with the group and show up as filter chips in the sidebar.
   If two people add or remove the same tag at once, nothing conflicts.
 - PDFs open in the app's own reader: tabs per paper, outline and page
