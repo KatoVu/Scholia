@@ -1,4 +1,5 @@
 #include "joingroupdialog.h"
+#include "utils/pathutils.h"
 
 #include <QDialogButtonBox>
 #include <QDir>
@@ -170,9 +171,8 @@ QString JoinGroupDialog::blockingProblem(const QString& target) const
 
     // A name of "../x" or "/tmp/x" would put the folder somewhere other than the
     // location shown above it, which is the one thing this dialog must not do.
-    const QString parentAbs =
-        QDir::cleanPath(QDir(parentDir).absolutePath()) + QDir::separator();
-    if (!target.startsWith(parentAbs))
+    const QString parentAbs = QDir::cleanPath(QDir(parentDir).absolutePath());
+    if (target == parentAbs || !isWithin(target, parentAbs))
         return QStringLiteral("The folder name has to stay inside the location.");
 
     const QFileInfo info(target);
@@ -186,12 +186,12 @@ QString JoinGroupDialog::blockingProblem(const QString& target) const
                 "You already watch that folder. Pick another name, or remove it "
                 "first (right-click it under Folders).");
         }
-        if (clean.startsWith(target + QDir::separator())) {
+        if (isWithin(clean, target)) {
             return QStringLiteral("That folder contains '%1', which you already "
                                   "watch. Pick another location.")
                 .arg(QDir(clean).dirName());
         }
-        if (target.startsWith(clean + QDir::separator())) {
+        if (isWithin(target, clean)) {
             return QStringLiteral(
                        "That would put the group inside '%1', which you already "
                        "watch — its PDFs would be shared twice. Pick a location "
